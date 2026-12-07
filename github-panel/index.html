@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FTV Cloud — GitHub Kanal Yöneticisi</title>
+  <style>
+    :root {
+      --bg: #060913;
+      --surface: #0e1629;
+      --card: #141f38;
+      --card-hi: #1b2a4a;
+      --border: #253659;
+      --accent: #3b82f6;
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #111d3a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 9, 19, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+    .brand-logo {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .pill {
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: rgba(20, 31, 56, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    }
+    h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: #080d1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--card-hi); border: 1px solid var(--border); color: var(--text); }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #059669); color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .channel-item {
+      background: rgba(14, 22, 41, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ch-num {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #080d1a;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .ch-info { flex: 1; min-width: 0; }
+    .ch-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .ch-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(6, 9, 19, 0.96);
+      border-top: 1px solid var(--cyan);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+    }
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--cyan);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-logo">FTV Cloud</span>
+      <span class="pill" id="countBadge">0 Kanal</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="toggleConfig()">🔑 GitHub Ayarı</button>
+  </header>
+
+  <div class="container">
+    <!-- GitHub Bağlantı & Token Kartı -->
+    <div class="card" id="configCard">
+      <h2>🔑 GitHub Bağlantısı & Özel Token</h2>
+      <p style="font-size: 12px; color: var(--muted); margin: 0 0 10px; line-height: 1.5;">
+        Token sadece telefonunuzun tarayıcısında saklanır. Değişiklikleriniz doğrudan GitHub deponuzdaki
+        <code>channels.m3u</code> dosyasına kaydedilir ve TV'niz otomatik güncellenir.
+      </p>
+      <div class="grid-2">
+        <div>
+          <label>GitHub Kullanıcı Adı</label>
+          <input type="text" id="ghOwner" placeholder="Örn: kullaniciadi" />
+        </div>
+        <div>
+          <label>Repo Adı</label>
+          <input type="text" id="ghRepo" placeholder="Örn: ftv-channels" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Branch</label>
+          <input type="text" id="ghBranch" value="main" />
+        </div>
+        <div>
+          <label>Dosya Adı</label>
+          <input type="text" id="ghPath" value="channels.m3u" />
+        </div>
+      </div>
+      <label>GitHub Personal Access Token (Contents: Read & Write)</label>
+      <input type="password" id="ghToken" placeholder="ghp_... veya github_pat_..." />
+      <div class="row" style="margin-top: 14px;">
+        <button class="btn" onclick="saveConfigAndLoad()">☁️ Bağlan & Kanalları Çek</button>
+        <button class="btn btn-secondary" onclick="clearToken()">Token'ı Sil</button>
+      </div>
+    </div>
+
+    <!-- Kanal Ekleme / Düzenleme Kartı -->
+    <div class="card" id="editorCard">
+      <h2 id="formTitle">➕ Yeni Kanal Ekle</h2>
+      <input type="hidden" id="editIndex" value="-1" />
+      <div class="grid-2">
+        <div>
+          <label>Kanal Adı</label>
+          <input type="text" id="chName" placeholder="Örn: TRT 1 HD" />
+        </div>
+        <div>
+          <label>Kategori</label>
+          <input type="text" id="chGroup" placeholder="Ulusal, Haber, Spor" value="Genel" />
+        </div>
+      </div>
+      <label>Yayın Adresi (.m3u8)</label>
+      <input type="url" id="chUrl" placeholder="https://.../master.m3u8" />
+      <div class="grid-2">
+        <div>
+          <label>Logo URL (İsteğe bağlı)</label>
+          <input type="url" id="chLogo" placeholder="https://.../logo.png" />
+        </div>
+        <div>
+          <label>Sıra Numarası (İsteğe bağlı)</label>
+          <input type="number" id="chPosition" placeholder="Boş = Sona ekle (Örn: 1)" min="1" />
+        </div>
+      </div>
+      <div class="row" style="margin-top: 14px;">
+        <button class="btn" id="btnSaveChannel" onclick="saveChannel()">Listeye Ekle</button>
+        <button class="btn btn-secondary hidden" id="btnCancelEdit" onclick="resetForm()">İptal</button>
+      </div>
+    </div>
+
+    <!-- Kanal Listesi -->
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <h2 style="margin: 0;">📺 Kanal Sırası <span style="font-size:12px; color:var(--muted); font-weight:400;">(Sıra numarasına dokunarak direkt taşıyabilirsin)</span></h2>
+        <button class="btn btn-secondary btn-sm" onclick="loadFromGithub()">↻ Yenile</button>
+      </div>
+      <input type="text" id="searchInput" placeholder="🔍 Kanal veya kategori ara..." oninput="renderChannels()" style="margin-bottom: 12px;" />
+      <div id="channelList"></div>
+    </div>
+  </div>
+
+  <!-- Değişiklik Kaydetme Çubuğu -->
+  <div class="save-bar hidden" id="saveBar">
+    <span style="font-size: 13px; color: var(--cyan); font-weight: 700;">Kaydedilmemiş değişiklikler var</span>
+    <button class="btn btn-success" id="btnPushGithub" onclick="pushToGithub()">☁️ GitHub'a Kaydet</button>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let channels = [];
+    let currentFileSha = null;
+    let isDirty = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function setDirty(flag) {
+      isDirty = flag;
+      document.getElementById('saveBar').classList.toggle('hidden', !flag);
+    }
+
+    function toggleConfig() {
+      document.getElementById('configCard').classList.toggle('hidden');
+    }
+
+    function detectRepoFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let owner = params.get('owner') || localStorage.getItem('ftv_gh_owner') || '';
+      let repo = params.get('repo') || localStorage.getItem('ftv_gh_repo') || '';
+      const branch = params.get('branch') || localStorage.getItem('ftv_gh_branch') || 'main';
+      const path = params.get('path') || localStorage.getItem('ftv_gh_path') || 'channels.m3u';
+      const token = localStorage.getItem('ftv_gh_token') || '';
+
+      // GitHub Pages URL'sinden otomatik algıla: https://<owner>.github.io/<repo>/
+      if (!owner && window.location.hostname.endsWith('.github.io')) {
+        owner = window.location.hostname.replace('.github.io', '');
+        const segs = window.location.pathname.split('/').filter(Boolean);
+        if (!repo && segs.length > 0) repo = segs[0];
+      }
+
+      document.getElementById('ghOwner').value = owner;
+      document.getElementById('ghRepo').value = repo;
+      document.getElementById('ghBranch').value = branch;
+      document.getElementById('ghPath').value = path;
+      document.getElementById('ghToken').value = token;
+
+      if (owner && repo) {
+        if (token) document.getElementById('configCard').classList.add('hidden');
+        loadFromGithub();
+      }
+    }
+
+    function getConfig() {
+      return {
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        path: document.getElementById('ghPath').value.trim() || 'channels.m3u',
+        token: document.getElementById('ghToken').value.trim()
+      };
+    }
+
+    function saveConfigAndLoad() {
+      const cfg = getConfig();
+      if (!cfg.owner || !cfg.repo) {
+        showToast('Kullanıcı adı ve repo adı zorunludur.');
+        return;
+      }
+      localStorage.setItem('ftv_gh_owner', cfg.owner);
+      localStorage.setItem('ftv_gh_repo', cfg.repo);
+      localStorage.setItem('ftv_gh_branch', cfg.branch);
+      localStorage.setItem('ftv_gh_path', cfg.path);
+      if (cfg.token) localStorage.setItem('ftv_gh_token', cfg.token);
+      loadFromGithub();
+    }
+
+    function clearToken() {
+      localStorage.removeItem('ftv_gh_token');
+      document.getElementById('ghToken').value = '';
+      showToast('Token tarayıcıdan silindi.');
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function parseM3u(text) {
+      const lines = text.split(/\r?\n/);
+      const list = [];
+      let name = '', group = 'Genel', logo = '';
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.toUpperCase().startsWith('#EXTINF')) {
+          const lm = line.match(/tvg-logo="([^"]*)"/i);
+          const gm = line.match(/group-title="([^"]*)"/i);
+          logo = lm ? lm[1].trim() : '';
+          group = (gm && gm[1].trim()) ? gm[1].trim() : 'Genel';
+          const comma = line.lastIndexOf(',');
+          name = comma >= 0 ? line.slice(comma + 1).trim() : 'Kanal';
+        } else if (!line.startsWith('#') && /^https?:|^rtsp:|^rtmp:/i.test(line)) {
+          list.push({ name: name || ('Kanal ' + (list.length + 1)), url: line, group, logo });
+          name = ''; group = 'Genel'; logo = '';
+        }
+      }
+      return list;
+    }
+
+    function exportM3u(list) {
+      let out = '#EXTM3U\n';
+      for (const ch of list) {
+        const logo = (ch.logo || '').replace(/"/g, '');
+        const group = (ch.group || 'Genel').replace(/"/g, '');
+        out += '#EXTINF:-1';
+        if (logo) out += ` tvg-logo="${logo}"`;
+        if (group) out += ` group-title="${group}"`;
+        out += `,${ch.name}\n${ch.url}\n`;
+      }
+      return out;
+    }
+
+    async function loadFromGithub() {
+      const cfg = getConfig();
+      if (!cfg.owner || !cfg.repo) return;
+      showToast('GitHub\'dan yükleniyor...');
+      try {
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}&_=${Date.now()}`;
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error('GitHub hatası (HTTP ' + res.status + ')');
+        const data = await res.json();
+        currentFileSha = data.sha;
+        const m3uText = decodeBase64Utf8(data.content);
+        channels = parseM3u(m3uText);
+        setDirty(false);
+        renderChannels();
+        if (cfg.token) document.getElementById('configCard').classList.add('hidden');
+        showToast(channels.length + ' kanal yüklendi!');
+      } catch (e) {
+        showToast('Hata: ' + e.message);
+      }
+    }
+
+    async function pushToGithub() {
+      const cfg = getConfig();
+      if (!cfg.token) {
+        document.getElementById('configCard').classList.remove('hidden');
+        showToast('Kaydetmek için önce GitHub Token girmelisiniz!');
+        return;
+      }
+      const btn = document.getElementById('btnPushGithub');
+      btn.disabled = true;
+      btn.textContent = 'Kaydediliyor...';
+      try {
+        const m3uText = exportM3u(channels);
+        const body = {
+          message: 'FTV kanal listesi güncellendi',
+          content: encodeBase64Utf8(m3uText),
+          branch: cfg.branch
+        };
+        if (currentFileSha) body.sha = currentFileSha;
+
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${cfg.token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+        currentFileSha = data.content.sha;
+        setDirty(false);
+        showToast('✓ GitHub\'a kaydedildi! TV\'niz artık bu sırayı alacak.');
+      } catch (e) {
+        showToast('Kaydetme hatası: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '☁️ GitHub\'a Kaydet';
+      }
+    }
+
+    function renderChannels() {
+      document.getElementById('countBadge').textContent = channels.length + ' Kanal';
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const filtered = channels.map((ch, idx) => ({ ch, idx })).filter(({ ch, idx }) => {
+        if (!q) return true;
+        return ch.name.toLowerCase().includes(q) || (ch.group || '').toLowerCase().includes(q) || String(idx + 1) === q;
+      });
+
+      const container = document.getElementById('channelList');
+      if (!filtered.length) {
+        container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px;">Kanal bulunamadı.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ ch, idx }) => `
+        <div class="channel-item">
+          <div class="ch-num" title="Sıra numarasını değiştir" onclick="moveToPosition(${idx})">${idx + 1}</div>
+          <div class="ch-info">
+            <div class="ch-name">${escapeHtml(ch.name)}</div>
+            <div class="ch-meta">${escapeHtml(ch.group || 'Genel')} • ${escapeHtml(ch.url)}</div>
+          </div>
+          <div class="ch-actions">
+            <button class="btn btn-secondary btn-sm" title="Yukarı" onclick="moveChannel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button class="btn btn-secondary btn-sm" title="Aşağı" onclick="moveChannel(${idx}, 1)" ${idx === channels.length - 1 ? 'disabled' : ''}>▼</button>
+            <button class="btn btn-secondary btn-sm" title="Düzenle" onclick="editChannel(${idx})">✎</button>
+            <button class="btn btn-danger btn-sm" title="Sil" onclick="deleteChannel(${idx})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function moveChannel(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= channels.length) return;
+      const tmp = channels[idx];
+      channels[idx] = channels[target];
+      channels[target] = tmp;
+      setDirty(true);
+      renderChannels();
+    }
+
+    function moveToPosition(idx) {
+      const input = prompt(`"${channels[idx].name}" kanalını kaçıncı sıraya taşımak istersiniz? (1 - ${channels.length})`, String(idx + 1));
+      if (!input) return;
+      const pos = parseInt(input, 10);
+      if (isNaN(pos) || pos < 1 || pos > channels.length) return;
+      const [item] = channels.splice(idx, 1);
+      channels.splice(pos - 1, 0, item);
+      setDirty(true);
+      renderChannels();
+      showToast(`#${pos} sırasına taşındı`);
+    }
+
+    function saveChannel() {
+      const idx = parseInt(document.getElementById('editIndex').value, 10);
+      const name = document.getElementById('chName').value.trim();
+      const url = document.getElementById('chUrl').value.trim();
+      const group = document.getElementById('chGroup').value.trim() || 'Genel';
+      const logo = document.getElementById('chLogo').value.trim();
+      const posVal = parseInt(document.getElementById('chPosition').value, 10);
+
+      if (!name || !url) { showToast('Kanal adı ve yayın adresi zorunludur.'); return; }
+      const obj = { name, url, group, logo };
+
+      if (idx >= 0) {
+        channels[idx] = obj;
+        if (!isNaN(posVal) && posVal >= 1 && posVal <= channels.length) {
+          const [moved] = channels.splice(idx, 1);
+          channels.splice(posVal - 1, 0, moved);
+        }
+        showToast('Kanal güncellendi (Kaydetmeyi unutmayın)');
+      } else {
+        if (!isNaN(posVal) && posVal >= 1 && posVal <= channels.length + 1) {
+          channels.splice(posVal - 1, 0, obj);
+        } else {
+          channels.push(obj);
+        }
+        showToast('Kanal eklendi (Kaydetmeyi unutmayın)');
+      }
+      resetForm();
+      setDirty(true);
+      renderChannels();
+    }
+
+    function editChannel(idx) {
+      const ch = channels[idx];
+      document.getElementById('editIndex').value = idx;
+      document.getElementById('chName').value = ch.name;
+      document.getElementById('chUrl').value = ch.url;
+      document.getElementById('chGroup').value = ch.group || 'Genel';
+      document.getElementById('chLogo').value = ch.logo || '';
+      document.getElementById('chPosition').value = idx + 1;
+      document.getElementById('formTitle').textContent = '✎ Kanalı Düzenle';
+      document.getElementById('btnSaveChannel').textContent = 'Güncelle';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('editIndex').value = '-1';
+      document.getElementById('chName').value = '';
+      document.getElementById('chUrl').value = '';
+      document.getElementById('chGroup').value = 'Genel';
+      document.getElementById('chLogo').value = '';
+      document.getElementById('chPosition').value = '';
+      document.getElementById('formTitle').textContent = '➕ Yeni Kanal Ekle';
+      document.getElementById('btnSaveChannel').textContent = 'Listeye Ekle';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    }
+
+    function deleteChannel(idx) {
+      if (!confirm(`"${channels[idx].name}" silinsin mi?`)) return;
+      channels.splice(idx, 1);
+      setDirty(true);
+      renderChannels();
+    }
+
+    detectRepoFromUrl();
+  </script>
+</body>
+</html>
